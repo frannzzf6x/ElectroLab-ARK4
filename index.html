@@ -6,6 +6,37 @@
   <meta name="theme-color" content="#f7f8f1">
   <meta name="description" content="Media pembelajaran interaktif PLC, sensor, dan aktuator untuk sistem otomasi industri.">
   <title>ElectroAR Lab — Belajar Otomasi Industri</title>
+  .pdf-modal[hidden]{display:none!important}
+.pdf-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px}
+.pdf-scrim{position:absolute;inset:0;background:rgba(10,20,16,.68);backdrop-filter:blur(3px)}
+.pdf-dialog{position:relative;width:min(1120px,calc(100vw - 28px));height:min(820px,calc(100dvh - 28px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.pdf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pdf-head-title{font-size:14px;font-weight:850;color:var(--ink)}
+.pdf-head-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.pdf-close{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--panel-soft);color:var(--ink);font-size:20px;cursor:pointer}
+.pdf-layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0}
+.pdf-list{padding:12px;border-right:1px solid var(--line);overflow:auto;background:var(--panel-soft)}
+.pdf-list-label{font-size:9px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:3px 5px 9px}
+.pdf-item{display:block;width:100%;padding:11px;margin:0 0 8px;text-align:left;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);cursor:pointer}
+.pdf-item:hover{border-color:var(--green)}
+.pdf-item.active{border-color:var(--green);background:var(--green-soft)}
+.pdf-item strong{display:block;font-size:11px;line-height:1.4}
+.pdf-item small{display:block;margin-top:5px;font-size:9px;line-height:1.45;color:var(--muted)}
+.pdf-stage{position:relative;min-width:0;min-height:0;background:#e8ece9}
+#pdfFrame{display:block;width:100%;height:100%;border:0;background:#fff}
+.pdf-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:9px;color:var(--muted)}
+.pdf-source{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink-2);text-decoration:none;font-weight:800}
+.pdf-source:hover{background:var(--panel-soft)}
+@media(max-width:700px){
+  .pdf-modal{padding:7px}
+  .pdf-dialog{width:calc(100vw - 14px);height:calc(100dvh - 14px);border-radius:13px}
+  .pdf-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .pdf-list{display:flex;gap:7px;padding:8px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .pdf-list-label{display:none}
+  .pdf-item{min-width:190px;width:190px;margin:0;padding:9px}
+  .pdf-foot{align-items:flex-start;flex-direction:column}
+}
+
   <style>
     :root{
       color-scheme:light;
@@ -463,6 +494,39 @@
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="pdf-modal" id="pdfModal" hidden aria-hidden="true">
+  <div class="pdf-scrim" data-pdf-close></div>
+  <section class="pdf-dialog" role="dialog" aria-modal="true" aria-labelledby="pdfViewerTitle">
+    <header class="pdf-head">
+      <div>
+        <div class="pdf-head-title" id="pdfViewerTitle">Jobsheet &amp; Referensi</div>
+        <div class="pdf-head-sub" id="pdfViewerSubtitle">Pilih dokumen untuk dibaca di sini.</div>
+      </div>
+      <button class="pdf-close" type="button" data-pdf-close aria-label="Tutup PDF viewer">×</button>
+    </header>
+    <div class="pdf-layout">
+      <nav class="pdf-list" aria-label="Daftar dokumen PDF">
+        <div class="pdf-list-label">Dokumen referensi</div>
+        <button class="pdf-item active" type="button" data-pdf-index="0">
+          <strong>Modul Elektropneumatik dan PLC Siemens</strong>
+          <small>Direktorat Pembinaan SMK · 2017 · 137 halaman</small>
+        </button>
+        <button class="pdf-item" type="button" data-pdf-index="1">
+          <strong>Modul Teknik Otomasi Industri Grade 7</strong>
+          <small>Modul Diklat PKB Guru · 2016 · 176 halaman</small>
+        </button>
+      </nav>
+      <div class="pdf-stage">
+        <iframe id="pdfFrame" title="Pratinjau dokumen PDF" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+    <footer class="pdf-foot">
+      <span>Dokumen dibaca melalui pratinjau tertanam. Jika tidak tampil, gunakan sumber asli.</span>
+      <a class="pdf-source" id="pdfSourceLink" href="https://repositori.kemendikdasmen.go.id/5032/1/nsKYCNYwz2umqr8cfku3KvBkl5XKosckJxpkYdRN.pdf" target="_blank" rel="noopener noreferrer">Buka sumber asli ↗</a>
+    </footer>
+  </section>
+</div>
+
 <script>
 (() => {
   'use strict';
@@ -553,6 +617,66 @@
   applyTheme();
   const initial=location.hash.slice(1);if(MODULES[initial])openModule(initial,false);
 })();
+<script>
+(() => {
+  const docs = [
+    {
+      title: 'Modul Elektropneumatik dan PLC Siemens',
+      url: 'https://repositori.kemendikdasmen.go.id/5032/1/nsKYCNYwz2umqr8cfku3KvBkl5XKosckJxpkYdRN.pdf'
+    },
+    {
+      title: 'Modul Teknik Otomasi Industri Grade 7',
+      url: 'https://repositori.kemendikdasmen.go.id/8590/1/Otomasi%20Industri.pdf'
+    }
+  ];
+
+  const menu = document.getElementById('pdfBtn');
+  const modal = document.getElementById('pdfModal');
+  const frame = document.getElementById('pdfFrame');
+  const subtitle = document.getElementById('pdfViewerSubtitle');
+  const sourceLink = document.getElementById('pdfSourceLink');
+  const closeButtons = modal ? modal.querySelectorAll('[data-pdf-close]') : [];
+  const docButtons = modal ? modal.querySelectorAll('[data-pdf-index]') : [];
+
+  if (!menu || !modal || !frame) return;
+
+  function selectDocument(index) {
+    const doc = docs[index];
+    if (!doc) return;
+    docButtons.forEach((button, i) => button.classList.toggle('active', i === index));
+    subtitle.textContent = doc.title;
+    sourceLink.href = doc.url;
+    // Google Docs Viewer menampilkan PDF di dalam modal, bukan tab baru.
+    frame.src = 'https://docs.google.com/gview?embedded=1&url=' + encodeURIComponent(doc.url);
+  }
+
+  function openViewer() {
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    selectDocument(0);
+    const closeButton = modal.querySelector('.pdf-close');
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeViewer() {
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    frame.src = 'about:blank';
+    menu.focus();
+  }
+
+  menu.addEventListener('click', openViewer);
+  closeButtons.forEach(button => button.addEventListener('click', closeViewer));
+  docButtons.forEach(button => button.addEventListener('click', () => {
+    selectDocument(Number(button.dataset.pdfIndex));
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !modal.hidden) closeViewer();
+  });
+})();
 </script>
+
 </body>
 </html>
