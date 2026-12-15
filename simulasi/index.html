@@ -16,8 +16,23 @@
 #arLayer{display:none;position:fixed;inset:0;z-index:5;background:#0b1118}#arHost{position:absolute;inset:0}#arHost a-scene{width:100%;height:100%;position:absolute;inset:0}#arStatus{position:fixed;z-index:50;top:12px;left:50%;transform:translateX(-50%);background:#111d2c;color:#e8f2f8;padding:8px 12px;border:1px solid #3d5b72;border-radius:99px;font-size:10px;box-shadow:var(--shadow);white-space:nowrap}.ar-note{position:fixed;z-index:50;bottom:15px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);background:#142539eF;color:#d9e8f2;border:1px solid #3b5369;border-radius:10px;padding:9px 12px;font-size:9px;text-align:center;line-height:1.5}.ar-note a{color:#7edcf0}.ar-exit{position:fixed;z-index:51;top:12px;right:12px;background:#9e3943;color:white;border:1px solid #cf6069;border-radius:9px;padding:8px 11px;font-size:10px;font-weight:800}
 #toast{position:fixed;z-index:70;left:50%;bottom:76px;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:#102337;color:#edf6fa;border:1px solid #3d5c71;border-radius:9px;padding:9px 13px;font-size:10px;transition:.18s;box-shadow:var(--shadow)}#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.top-left{width:calc(100vw - 24px);top:8px;left:8px}.brand-card{padding:8px 9px}.brand-copy strong{font-size:10px}.brand-copy span{font-size:8.5px}.toolbar{padding:5px}.tool{font-size:8px;padding:6px 7px}.viewbar .tool{font-size:8px;padding:5px 7px}.panel{top:auto;bottom:70px;left:8px;right:8px;width:auto;height:43vh;max-height:450px;border-radius:13px}.panel-tabs{padding:5px}.panel-tab{font-size:8px;padding:8px 2px}.panel-body{padding:9px 10px}.bottom-dock{bottom:8px;gap:4px;padding:5px}.dock-btn{padding:7px 8px;font-size:8px}.ar-note{bottom:8px;font-size:8px}.ar-exit{top:8px;right:8px}}
-@media(max-width:420px){.panel{height:45vh}.count-card{min-width:38px;padding-left:6px}.count-card b{font-size:14px}.brand-icon{width:32px;height:32px}.brand-copy span{max-width:210px}.toolbar .tool:nth-child(4){display:none}.bottom-dock .dock-sep:nth-of-type(2){display:none}}
+@media(max-width:420px){.panel{height:45vh}.count-card{min-width:38px;padding-left:6px}.count-card b{font-size:14px}.brand-icon{width:32px;height:32px}.brand-copy span{max-width:210px}.toolbar{max-height:118px;overflow-y:auto}.bottom-dock .dock-sep:nth-of-type(2){display:none}}
 @media print{html,body{height:auto;overflow:visible;background:#fff;color:#111}#studio,.bottom-dock,#arLayer,#toast,.top-left{display:none!important}.panel{position:static;width:100%;height:auto;max-height:none;overflow:visible;box-shadow:none;border:0;background:#fff;color:#111}.panel-tabs{display:none}.panel-body{overflow:visible;color:#111}.pane{display:none!important}#pane-praktikum{display:block!important}.pane h2,.pane h3,.pane p,.checkline,.form-field label{color:#111!important}.callout,.form-field input,.form-field textarea{background:#fff!important;color:#111!important;border:1px solid #aaa!important}.form-field textarea{min-height:60px}}
+
+/* Perbaikan 3D/AR: tampilan kamera dibuat penuh dan kontrol 3D mudah ditemukan */
+body.ar-active .top-left,body.ar-active .panel,body.ar-active .bottom-dock{display:none!important}
+body.ar-active #arLayer{display:block!important;z-index:100}
+#scene{cursor:grab}#scene:active{cursor:grabbing}
+.ar-note{max-width:min(620px,calc(100vw - 24px));font-size:10px}
+.ar-note button{border:1px solid #476b85;background:#1d4260;color:#dff5ff;border-radius:7px;padding:5px 8px;margin-left:6px;font-size:9px;font-weight:800}
+.marker-modal{display:none;position:fixed;inset:0;z-index:220;background:rgba(7,16,24,.78);align-items:center;justify-content:center;padding:16px}
+.marker-modal.open{display:flex}.marker-card{width:min(440px,100%);background:#f8fafb;color:#182b3a;border-radius:14px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
+.marker-card h3{margin:0 0 7px;font-size:15px}.marker-card p{font-size:11px;line-height:1.55;color:#536675;margin:0 0 12px}
+.marker-card img{width:min(270px,75vw);height:auto;image-rendering:pixelated;border:1px solid #c8d3dc;background:#fff;padding:8px;border-radius:8px}
+.marker-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}.marker-actions button,.marker-actions a{border:1px solid #ccd7de;background:#fff;color:#20394b;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800;text-decoration:none}
+.drag-hint{font-size:8px;color:#b8d4e3;padding:0 3px;align-self:center}
+@media(max-width:760px){body.ar-active .ar-note{max-width:calc(100vw - 16px);font-size:8px}.marker-card{padding:12px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -35,11 +50,14 @@
     <div class="toolbar">
       <button class="tool active" id="studioMode">▦ 3D Studio</button>
       <button class="tool" id="arMode">◎ Kamera AR</button>
-      <a class="tool accent" href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">⇩ Marker Hiro</a>
+      <button class="tool accent" id="markerBtn" type="button">⇩ Marker Hiro</button>
+      <button class="tool" id="demoAutoBtn" type="button">▶ Demo otomatis</button>
+      <button class="tool" id="demoMetalBtn" type="button">＋ Besi/baja</button>
+      <button class="tool" id="demoPlasticBtn" type="button">＋ Plastik</button>
     </div>
     <div class="viewbar">
       <button class="tool active" data-camera="iso">Isometrik</button><button class="tool" data-camera="top">Atas</button><button class="tool" data-camera="front">Depan</button><button class="tool" data-camera="side">Samping</button><span class="sep"></span>
-      <button class="tool active" id="labelsToggle">Label 3D</button><button class="tool active" id="signalsToggle">Sinyal</button><button class="tool" id="focusReset">Reset kamera</button>
+      <button class="tool active" id="labelsToggle">Label 3D</button><button class="tool active" id="signalsToggle">Sinyal</button><button class="tool" id="rotateLeft">↶ Putar</button><button class="tool" id="rotateRight">Putar ↷</button><button class="tool" id="zoomIn">＋ Zoom</button><button class="tool" id="zoomOut">− Zoom</button><button class="tool" id="focusReset">Reset kamera</button><span class="drag-hint">Seret model untuk memutar · Scroll untuk zoom</span>
     </div>
   </div>
   <aside class="panel" id="rightPanel">
@@ -177,7 +195,16 @@
     <button class="dock-btn" id="shotBtn">▣ Screenshot</button><button class="dock-btn red" id="dockReset">↺ Reset</button>
   </div>
 </div>
-<div id="arLayer"><div id="arHost"></div><div id="arStatus">Kamera belum dimulai</div><button class="ar-exit" id="exitAR">Tutup AR ✕</button><div class="ar-note">Arahkan kamera ke <a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank" rel="noopener">marker Hiro</a>. AR memerlukan HTTPS/localhost, izin kamera, dan koneksi untuk memuat library. Model AR adalah visualisasi sel kerja; pergerakan objek mengikuti simulasi, bukan PLC fisik.</div></div>
+<div id="arLayer"><div id="arHost"></div><div id="arStatus">Kamera belum dimulai</div><button class="ar-exit" id="exitAR">Tutup AR ✕</button><div class="ar-note">Arahkan kamera ke marker Hiro. <button id="markerOpenAR" type="button">Tampilkan marker</button> AR memerlukan HTTPS, izin kamera, dan koneksi internet. Pergerakan model mengikuti simulasi, bukan PLC fisik.</div></div>
+
+<div class="marker-modal" id="markerModal" role="dialog" aria-modal="true" aria-labelledby="markerTitle">
+  <div class="marker-card">
+    <h3 id="markerTitle">Marker Hiro untuk AR</h3>
+    <p>Tampilkan gambar ini di layar lain atau cetak pada kertas putih. Arahkan kamera ke seluruh pola marker, jangan terpotong dan hindari pantulan cahaya.</p>
+    <img src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" alt="Marker Hiro AR.js">
+    <div class="marker-actions"><button id="closeMarker" type="button">Tutup</button><a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" download>Unduh marker</a></div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 (()=>{'use strict';
@@ -186,15 +213,29 @@ const $=id=>document.getElementById(id);const toast=(m)=>{const t=$('toast');t.t
 // -------------------- TAB / PANEL --------------------
 document.querySelectorAll('[data-pane]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+b.dataset.pane));}));
 // -------------------- THREE.JS 3D STUDIO --------------------
-let renderer,scene,camera,controls,world,clock;let threeReady=false;let labelSprites=[],pickables=[],rollers=[],beltStripes=[];let refs={};let activeItem=null;let appRunning=false,autoMode=false,stepMode=false,stepWaiting=false,pendingPhase=null,stopAfterCycle=false,emergency=false,startPulse=false,speed=1;let phase='idle',phaseT=0,stroke=0,photoOn=false,indOn=false,valveOn=false,motorOn=false;let total=0,metalCount=0,nonmetalCount=0,simTime=0,lastTime=performance.now(),spawnT=0,queueIndex=0;let manualQueue=[];let logEntries=[];const autoQueue=['metal','plastic','metal','metal','plastic','plastic'];
+let renderer,scene,camera,controls,world,clock,manualOrbit=null;let threeReady=false;let labelSprites=[],pickables=[],rollers=[],beltStripes=[];let refs={};let activeItem=null;let appRunning=false,autoMode=false,stepMode=false,stepWaiting=false,pendingPhase=null,stopAfterCycle=false,emergency=false,startPulse=false,speed=1;let phase='idle',phaseT=0,stroke=0,photoOn=false,indOn=false,valveOn=false,motorOn=false;let total=0,metalCount=0,nonmetalCount=0,simTime=0,lastTime=performance.now(),spawnT=0,queueIndex=0;let manualQueue=[];let logEntries=[];const autoQueue=['metal','plastic','metal','metal','plastic','plastic'];
 const inputMap=[['0.00','START_PB',()=>startPulse],['0.01','STOP_OK',()=>!stopAfterCycle],['0.02','PE_OBJECT',()=>photoOn],['0.03','IND_METAL',()=>indOn],['0.04','CYL_HOME*',()=>stroke<=.015],['0.05','CYL_EXT*',()=>stroke>=.985],['0.06','ESTOP_OK',()=>!emergency],['0.07','AUTO_MODE',()=>autoMode]];
 const outputMap=[['100.00','KM1_CONVEYOR',()=>motorOn],['100.01','K2_VALVE_RELAY',()=>valveOn],['100.02','H1_GREEN',()=>appRunning&&!emergency],['100.03','H2_AMBER',()=>phase==='inspect'||phase==='classify'],['100.04','BZ1_ALARM',()=>emergency]];
 function addLog(msg,color='#4fc8df'){const d=new Date();const row={t:simTime.toFixed(1),msg,color};logEntries.unshift(row);logEntries=logEntries.slice(0,14);$('eventLog').innerHTML=logEntries.map(x=>`<div class="log-item"><span class="log-time">${x.t}s</span><i class="log-dot" style="background:${x.color}"></i><span>${x.msg}</span></div>`).join('');}
 function setPhase(p,msg){phase=p;phaseT=0;if(msg)addLog(msg,p==='extend'?'#e9b44b':'#4fc8df');updateSequenceUI();}
 function waitNext(p,msg){if(stepMode){pendingPhase=p;stepWaiting=true;motorOn=false;updateUI();if(msg)addLog(msg);return;}setPhase(p,msg);}
-function initThree(){if(!THREE||!THREE.OrbitControls){$('webglFallback').classList.remove('hidden');toast('Library 3D tidak termuat. Periksa koneksi internet.');return false;}if(threeReady)return true;
+function initThree(){if(!THREE){$('webglFallback').classList.remove('hidden');toast('Library Three.js tidak termuat. Periksa koneksi internet.');return false;}if(threeReady)return true;
  const canvas=$('scene');try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false});}catch(err){$('webglFallback').classList.remove('hidden');toast('WebGL tidak tersedia pada browser ini.');return false;}renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=false;renderer.setClearColor(0xeaf0f4,1);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf0f4);scene.fog=new THREE.Fog(0xeaf0f4,18,42);camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(9,7.2,10.8);controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(.1,.85,.15);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=5;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.49;
+ if(THREE.OrbitControls){
+   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(.1,.85,.15);controls.enableDamping=true;controls.dampingFactor=.075;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;controls.minDistance=5;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.49;
+ }else{
+   const target=new THREE.Vector3(.1,.85,.15),offset=camera.position.clone().sub(target);
+   manualOrbit={theta:Math.atan2(offset.x,offset.z),phi:Math.acos(THREE.MathUtils.clamp(offset.y/offset.length(),-1,1)),radius:offset.length(),drag:false,lastX:0,lastY:0};
+   const apply=()=>{const r=manualOrbit.radius,phi=manualOrbit.phi,theta=manualOrbit.theta;camera.position.set(target.x+r*Math.sin(phi)*Math.sin(theta),target.y+r*Math.cos(phi),target.z+r*Math.sin(phi)*Math.cos(theta));camera.lookAt(target);};
+   controls={target,update:apply};apply();let moved=0;
+   renderer.domElement.addEventListener('pointerdown',e=>{manualOrbit.drag=true;manualOrbit.lastX=e.clientX;manualOrbit.lastY=e.clientY;moved=0;renderer.domElement.setPointerCapture?.(e.pointerId);});
+   renderer.domElement.addEventListener('pointermove',e=>{if(!manualOrbit.drag)return;const dx=e.clientX-manualOrbit.lastX,dy=e.clientY-manualOrbit.lastY;manualOrbit.lastX=e.clientX;manualOrbit.lastY=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);manualOrbit.theta-=dx*.006;manualOrbit.phi=THREE.MathUtils.clamp(manualOrbit.phi+dy*.005,.18,1.48);apply();});
+   const release=()=>{manualOrbit.drag=false;};renderer.domElement.addEventListener('pointerup',release);renderer.domElement.addEventListener('pointercancel',release);
+   renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();manualOrbit.radius=THREE.MathUtils.clamp(manualOrbit.radius+e.deltaY*.012,5,24);apply();},{passive:false});
+   toast('Kontrol manual aktif: seret untuk memutar, scroll untuk zoom.');
+ }
+ renderer.domElement.style.touchAction='none';
  scene.add(new THREE.HemisphereLight(0xffffff,0x9aabb8,1.5));const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-5,12,8);scene.add(key);const fill=new THREE.DirectionalLight(0xc2e6f5,.55);fill.position.set(7,5,-8);scene.add(fill);
  const mat=(c,r=.55,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const M={navy:mat(0x1c3348,.6,.2),dark:mat(0x162432,.7),steel:mat(0x9baab4,.34,.75),steel2:mat(0x677b89,.4,.65),alum:mat(0xb9c4cb,.32,.7),belt:mat(0x263746,.86),blue:mat(0x2777d3,.42,.12),blue2:mat(0x174e81,.5,.2),cyan:mat(0x2dc4dd,.28,.1),yellow:mat(0xe4b23d,.45,.18),green:mat(0x1c9c72,.42),amber:mat(0xe69d3b,.45),red:mat(0xd95059,.4),white:mat(0xf0f4f6,.55),rubber:mat(0x202a32,.86),black:mat(0x111820,.72),copper:mat(0xb87746,.42,.55),objectMetal:mat(0x8a9da9,.3,.75),objectPlastic:mat(0xe5a747,.42,.08)};
  world=new THREE.Group();scene.add(world);const makeBox=(parent,name,pos,size,material,pick=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...size),material);o.position.set(...pos);o.userData.component=name||'';o.castShadow=false;o.receiveShadow=false;parent.add(o);if(pick&&name)pickables.push(o);return o;};
@@ -248,14 +289,19 @@ function initThree(){if(!THREE||!THREE.OrbitControls){$('webglFallback').classLi
  refs={world,conv,pe,peBeam,ind,indField,plc,valve,cylinder,rod,rodGroup,pusherPlate,stack,estop,contactor,motorGroup,psu,air,makeProduct};syncPusher();
  // initial labels visible
  setLabels(true);
- // raycast picking
- const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerdown',e=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,true);if(hits.length){const name=hits[0].object.userData.component;if(name){showComponent(name);}}});
+ // Pemilihan komponen hanya ketika klik/tap pendek; drag tetap untuk memutar kamera.
+ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let pickStart=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{pickStart={x:e.clientX,y:e.clientY};});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!pickStart)return;const dist=Math.hypot(e.clientX-pickStart.x,e.clientY-pickStart.y);pickStart=null;if(dist>7)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(pickables,true);if(hits.length){const name=hits[0].object.userData.component;if(name)showComponent(name);}});
  threeReady=true;window.addEventListener('resize',resize3D);requestAnimationFrame(animate3D);return true;
 }
 function resize3D(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 function setLabels(on){labelSprites.forEach(s=>s.visible=on);}
 function setCamera(which){if(!camera||!controls)return;const poses={iso:[9,7.2,10.8],top:[.4,15,.3],front:[.2,5.5,13],side:[13,5.5,.4]};camera.position.set(...poses[which]);controls.target.set(.1,.8,.1);controls.update();document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('active',b.dataset.camera===which));}
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.camera)));$('labelsToggle').onclick=()=>{const on=$('labelsToggle').classList.toggle('active');setLabels(on);};$('signalsToggle').onclick=()=>{$('signalsToggle').classList.toggle('active');if(refs.peBeam)refs.peBeam.visible=$('signalsToggle').classList.contains('active');if(refs.indField)refs.indField.visible=$('signalsToggle').classList.contains('active');};$('focusReset').onclick=()=>setCamera('iso');
+function nudgeOrbit(angle){if(!camera||!controls)return;const offset=camera.position.clone().sub(controls.target);offset.applyAxisAngle(new THREE.Vector3(0,1,0),angle);camera.position.copy(controls.target).add(offset);controls.update();}
+function nudgeZoom(factor){if(!camera||!controls)return;const offset=camera.position.clone().sub(controls.target);offset.multiplyScalar(factor);const len=offset.length();if(len<5)offset.setLength(5);if(len>24)offset.setLength(24);camera.position.copy(controls.target).add(offset);controls.update();}
+$('rotateLeft').onclick=()=>nudgeOrbit(.22);$('rotateRight').onclick=()=>nudgeOrbit(-.22);$('zoomIn').onclick=()=>nudgeZoom(.88);$('zoomOut').onclick=()=>nudgeZoom(1.14);
 function showComponent(key){const detail={photo:['Photoelectric Omron E3Z-D62','Sensor diffuse-reflective dengan output NPN. Mendeteksi keberadaan benda dari cahaya inframerah yang dipantulkan. Jarak nominal 1 m berlaku pada objek standar kertas putih 300 × 300 mm; jarak aktual dipengaruhi target.'],inductive:['Inductive LJ12A3-4-Z/BX','Sensor induktif NPN NO tiga kabel. Acuan datasheet menyebut jarak 0–4 mm untuk target ferrous/besi-baja. Warna kabel umum: cokelat +V, biru 0V, hitam OUT.'],plc:['PLC Omron CP1H-XA40DR-A','CPU AC 100–240 VAC, 24 input 24 VDC, 16 output relay. Pemetaan CIO pada panel adalah contoh alokasi program; keluaran motor/koil memakai perangkat perantara sesuai rating.'],valve:['AirTAC 4V210-08 · 5/2','Katup 5 port / 2 posisi, single solenoid dengan pegas balik; simulasi memakai pilihan koil 24 VDC. Akhiran kode pesanan perlu dicocokkan dengan konektor dan varian aktual. Dalam skema simulasi: ON P→A dan B→S untuk extend; OFF P→B dan A→R untuk retract. Periksa simbol port aktual pada unit.'],cylinder:['Silinder pneumatik kerja ganda','Udara bertekanan bergantian masuk ke sisi cap-end dan rod-end. Dua sakelar posisi (HOME/EXT) ditampilkan sebagai sensor umpan balik tambahan pada rancangan.'],motor:['Motor conveyor + KM1','PLC mengendalikan kontaktor atau drive. Motor tidak dihubungkan langsung ke terminal output PLC; rangkaian daya dan proteksi mengikuti nameplate motor.'],air:['Sumber udara + FRL','Menyaring dan mengatur suplai udara pneumatik. Tekanan kerja harus mengikuti spesifikasi katup dan silinder aktual.'], 'Benda besi baja':['Benda uji besi/baja','Target ferrous untuk sensor induktif. Respon sensor tergantung ukuran, bentuk, dan jarak target.'], 'Benda nonlogam':['Benda uji plastik','Target nonlogam tidak mengaktifkan sensor induktif dalam kondisi simulasi. Photoelectric tetap mendeteksi keberadaan benda.'], 'Photoelectric E3Z-D62':['Photoelectric Omron E3Z-D62','Sensor diffuse-reflective NPN untuk deteksi keberadaan objek. Sensor tidak mengidentifikasi jenis material.'], 'Inductive LJ12A3-4-Z/BX':['Inductive LJ12A3-4-Z/BX','Sensor NPN NO tiga kabel dengan target acuan besi/baja dan jarak nominal 4 mm.'], 'PLC Omron CP1H-XA40DR-A':['Omron CP1H-XA40DR-A','Unit catu AC, 24 input DC, 16 output relay.'], 'AirTAC 4V210-08':['Katup AirTAC 4V210-08','Katup 5/2 single solenoid spring return; simulasi memakai pilihan koil 24 VDC. Akhiran kode pesanan dan penomoran port perlu dicocokkan dengan unit sebenarnya.'], 'Silinder pneumatik':['Silinder pneumatik kerja ganda','Mengubah energi udara bertekanan menjadi gerak linear extend/retract.'], 'Contactor / motor drive':['Kontaktor / motor drive','Antarmuka daya untuk mengendalikan motor conveyor. Spesifikasi proteksi harus disesuaikan dengan motor.'], 'Power supply 24 VDC':['Power supply 24 VDC','Menyuplai sensor dan rangkaian kontrol tegangan rendah. Pisahkan dari catu AC PLC sesuai diagram pengawatan.'], 'Emergency stop station':['Emergency stop','Tombol berhenti darurat harus terhubung ke rangkaian keselamatan hardwired; PLC hanya membaca status bantu.'], 'Sensor posisi silinder HOME':['Sensor posisi HOME','Umpan balik tambahan untuk memastikan silinder kembali ke posisi awal.'], 'Sensor posisi silinder EXT':['Sensor posisi EXT','Umpan balik tambahan untuk memastikan silinder mencapai posisi maju.'], 'Conveyor frame':['Rangka conveyor','Menopang belt, roller, motor dan komponen lain. Dimensi pada model 3D hanya ilustrasi.'],'Conveyor belt':['Belt conveyor','Permukaan bergerak yang membawa benda uji menuju stasiun inspeksi. Arah dan kecepatan pada simulasi bersifat demonstrasi.'],'Chute logam':['Chute / jalur samping','Bidang miring untuk mengarahkan benda besi/baja ke wadah samping setelah didorong silinder.'],'Wadah besi baja':['Wadah besi/baja','Tempat penampungan benda uji yang diklasifikasikan sebagai target besi/baja.'],'Wadah nonlogam':['Wadah plastik','Tempat penampungan benda uji plastik yang tidak mengaktifkan sensor induktif pada model.'],'FRL unit':['Unit FRL','Filter, regulator, dan lubricator (jika tipe yang digunakan memiliki lubricator). Menyiapkan udara bertekanan sesuai rentang komponen pneumatik.'],'Stack light':['Lampu indikator bertingkat','Memberi indikasi visual kondisi mesin, misalnya siap, inspeksi, atau alarm. Arti warna harus ditetapkan konsisten dalam program dan SOP.']};const d=detail[key]||detail[Object.keys(detail).find(k=>key.includes(k))];if(d){$('componentInfo').innerHTML=`<strong>${d[0]}</strong><p style="margin:5px 0 0">${d[1]}</p>`;}}
 document.querySelectorAll('[data-focus]').forEach(b=>b.addEventListener('click',()=>{showComponent(b.dataset.focus);if(threeReady){const pos={'photo':[-.55,2.05,-.05],'inductive':[-.55,1.18,-.6],'plc':[-3.1,1.28,-2],'valve':[.65,1.12,-2.05],'cylinder':[-.55,1.03,-1.72],'motor':[4.55,.55,-1.02],'air':[1.65,1,-2.15]};const p=pos[b.dataset.focus];if(p){controls.target.set(...p);controls.update();}}}));
 // -------------------- SIMULATION STATE MACHINE --------------------
@@ -269,7 +315,11 @@ function beginStop(){if(!appRunning&&!activeItem)return;stopAfterCycle=true;if(a
 function emergencyStop(){emergency=true;appRunning=false;motorOn=false;valveOn=false;stepWaiting=false;pendingPhase=null;addLog('E-STOP aktif: rangkaian keselamatan memutus penggerak pada model simulasi.','#eb747b');updateUI();}
 function resetSystem(){if(activeItem&&refs.world)refs.world.remove(activeItem);activeItem=null;manualQueue=[];phase='idle';phaseT=0;stroke=0;photoOn=false;indOn=false;valveOn=false;motorOn=false;appRunning=false;stopAfterCycle=false;emergency=false;startPulse=false;stepWaiting=false;pendingPhase=null;total=metalCount=nonmetalCount=simTime=spawnT=queueIndex=0;if(refs.rodGroup)syncPusher();logEntries=[];addLog('Sistem direset. Periksa kondisi awal sebelum START.');updateUI();updateSequenceUI();}
 function setRun(v){if(emergency){toast('E-STOP aktif. Tekan RESET setelah kondisi aman.');return;}if(v){appRunning=true;startPulse=true;setTimeout(()=>{startPulse=false;updateUI();},260);if(phase==='approach'||phase==='pass')motorOn=true;addLog('Sistem RUN. Menunggu benda diumpankan.');if(phase==='idle'&&(manualQueue.length||autoMode))startNextItem();}else{appRunning=false;motorOn=false;addLog('Simulasi dijeda.');}updateUI();}
-$('startBtn').onclick=()=>setRun(true);$('dockStart').onclick=()=>setRun(true);$('pauseBtn').onclick=()=>setRun(false);$('dockPause').onclick=()=>setRun(!appRunning);$('stopBtn').onclick=beginStop;$('eStopBtn').onclick=emergencyStop;$('resetBtn').onclick=resetSystem;$('dockReset').onclick=resetSystem;$('nextStepBtn').onclick=advanceStep;$('feedMetal').onclick=()=>feed('metal');$('feedPlastic').onclick=()=>feed('plastic');$('autoToggle').onchange=e=>{autoMode=e.target.checked;updateUI();if(appRunning&&phase==='idle'&&autoMode)startNextItem();};$('stepToggle').onchange=e=>{stepMode=e.target.checked;stepWaiting=false;pendingPhase=null;updateUI();toast(stepMode?'Mode langkah aktif.':'Mode otomatis transisi aktif.');};document.querySelectorAll('[data-speed],[data-dock-speed]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.speed||+b.dataset.dockSpeed;document.querySelectorAll('[data-speed],[data-dock-speed]').forEach(x=>x.classList.toggle('active',(+x.dataset.speed||+x.dataset.dockSpeed)===speed));}));
+$('startBtn').onclick=()=>setRun(true);$('dockStart').onclick=()=>setRun(true);$('pauseBtn').onclick=()=>setRun(false);$('dockPause').onclick=()=>setRun(!appRunning);$('stopBtn').onclick=beginStop;$('eStopBtn').onclick=emergencyStop;$('resetBtn').onclick=resetSystem;$('dockReset').onclick=resetSystem;$('nextStepBtn').onclick=advanceStep;$('feedMetal').onclick=()=>feed('metal');$('feedPlastic').onclick=()=>feed('plastic');
+function feedAndStart(type){autoMode=false;$('autoToggle').checked=false;feed(type);if(!appRunning)setRun(true);else if(phase==='idle'&&!activeItem)startNextItem();}
+$('demoAutoBtn').onclick=()=>{autoMode=true;$('autoToggle').checked=true;setRun(true);toast('Demo otomatis aktif. Benda akan masuk bergantian.');};
+$('demoMetalBtn').onclick=()=>feedAndStart('metal');$('demoPlasticBtn').onclick=()=>feedAndStart('plastic');
+$('autoToggle').onchange=e=>{autoMode=e.target.checked;updateUI();if(appRunning&&phase==='idle'&&autoMode)startNextItem();};$('stepToggle').onchange=e=>{stepMode=e.target.checked;stepWaiting=false;pendingPhase=null;updateUI();toast(stepMode?'Mode langkah aktif.':'Mode otomatis transisi aktif.');};document.querySelectorAll('[data-speed],[data-dock-speed]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.speed||+b.dataset.dockSpeed;document.querySelectorAll('[data-speed],[data-dock-speed]').forEach(x=>x.classList.toggle('active',(+x.dataset.speed||+x.dataset.dockSpeed)===speed));}));
 function updateSimulation(dt){if(!appRunning||emergency||stepWaiting)return;simTime+=dt;if(phase==='idle'){if(spawnT>0){spawnT-=dt;if(spawnT<=0)startNextItem();}else if(autoMode||manualQueue.length)startNextItem();return;}if(!activeItem)return;phaseT+=dt*speed;
  if(phase==='approach'){motorOn=true;activeItem.position.x+=1.55*dt*speed;if(activeItem.position.x>=-.55){activeItem.position.x=-.55;motorOn=false;photoOn=true;setPending('inspect','Photoelectric mendeteksi objek. Conveyor berhenti di stasiun inspeksi.');}}
  else if(phase==='inspect'){motorOn=false;if(phaseT>=.45){indOn=activeItem.userData.type==='metal';setPending('classify',indOn?'Sensor induktif mendeteksi target besi/baja.':'Sensor induktif tidak mendeteksi target besi/baja.');}}
@@ -300,11 +350,138 @@ const quiz=[
 renderQuiz();$('checkQuiz').onclick=()=>{if(Object.keys(quizAnswers).length!==quiz.length){$('quizResult').innerHTML='<strong>Masih ada soal belum dijawab.</strong><p style="margin:5px 0 0">Lengkapi semua soal terlebih dahulu.</p>';return;}let score=0;quiz.forEach((q,i)=>{const ok=quizAnswers[i]===q.c;if(ok)score++;const d=$('q'+i);d.classList.add('answered');$('qf'+i).textContent=(ok?'Jawaban benar. ':'Jawaban belum tepat. ')+q.e;$('qf'+i).style.color=ok?'#78ddb0':'#f1b2a8';});$('quizResult').innerHTML=`<strong>Nilai: ${score}/${quiz.length} (${Math.round(score/quiz.length*100)}%)</strong><p style="margin:5px 0 0">Periksa pembahasan pada setiap soal. Nilai ini adalah evaluasi latihan, bukan nilai resmi.</p>`;};$('resetQuiz').onclick=()=>{quizAnswers={};renderQuiz();$('quizResult').innerHTML='<strong>Nilai belum dihitung.</strong><p style="margin:5px 0 0">Jawab semua soal lalu tekan Periksa jawaban.</p>';};
 const lkpdIds=['studentName','jobId','ioPlan','observation','nonmetalObs','troubleshoot','conclusion'];function saveLKPD(){try{const obj={};lkpdIds.forEach(id=>obj[id]=$(id).value);localStorage.setItem('electroar-lkpd-sortir-v1',JSON.stringify(obj));$('lkpdMsg').textContent='LKPD tersimpan di browser ini.';toast('LKPD tersimpan.');}catch(e){$('lkpdMsg').textContent='Penyimpanan lokal tidak tersedia. Gunakan Cetak / Simpan PDF.';}}try{const old=JSON.parse(localStorage.getItem('electroar-lkpd-sortir-v1')||'{}');lkpdIds.forEach(id=>{if(old[id]!==undefined)$(id).value=old[id];});}catch(e){}$('saveLKPD').onclick=saveLKPD;$('clearLKPD').onclick=()=>{if(confirm('Kosongkan isian LKPD?')){lkpdIds.forEach(id=>$(id).value='');localStorage.removeItem('electroar-lkpd-sortir-v1');$('lkpdMsg').textContent='Isian dikosongkan.';}};$('printLKPD').onclick=()=>{saveLKPD();window.print();};
 // -------------------- AR.JS MARKER SCENE --------------------
-let arCreated=false,arMarkerFound=false,arLoading=false,arjsLoaded=false;function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Gagal memuat '+src));document.head.appendChild(s);});}async function buildAR(){if(arCreated)return true;if(arLoading)return false;arLoading=true;try{if(!window.AFRAME)await loadScript('https://aframe.io/releases/1.5.0/aframe.min.js');if(!window.AFRAME||!window.AFRAME.registerComponent)throw new Error('A-Frame tidak tersedia');if(!arjsLoaded&&!(window.AFRAME.components&&window.AFRAME.components.arjs)){await loadScript('https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js');arjsLoaded=!!(window.AFRAME.components&&window.AFRAME.components.arjs);}if(!(window.AFRAME.components&&window.AFRAME.components.arjs))throw new Error('Komponen AR.js gagal didaftarkan');const host=$('arHost');host.innerHTML=`<a-scene embedded vr-mode-ui="enabled: false" renderer="antialias: true; colorManagement: true; precision: mediump" arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;" loading-screen="enabled: false"><a-marker id="hiroMarker" preset="hiro" emitevents="true" smooth="true" smoothCount="5" smoothTolerance="0.01" smoothThreshold="2"><a-entity id="arSystem" scale="0.14 0.14 0.14"><a-plane rotation="-90 0 0" width="8" height="5" color="#dce5eb" position="0 0 0"></a-plane><a-box position="0 0.34 0" width="5.5" height="0.45" depth="1.2" color="#5c7180"></a-box><a-box position="0 0.59 0" width="5.38" height="0.12" depth="1.05" color="#1d2a36"></a-box><a-box position="0 0.69 -0.55" width="5.4" height="0.16" depth="0.08" color="#aebbc4"></a-box><a-box position="0 0.69 0.55" width="5.4" height="0.16" depth="0.08" color="#aebbc4"></a-box><a-box position="-2.9 0.65 0" width="0.55" height="0.72" depth="0.48" color="#161e28"></a-box><a-box position="-1.55 0.65 -0.82" width="0.58" height="0.58" depth="0.34" color="#247acb"></a-box><a-box position="-0.55 1.55 -0.05" width="0.34" height="0.42" depth="0.3" color="#172536"></a-box><a-cylinder position="-0.55 1.29 -0.05" radius="0.08" height="0.035" color="#35c8df"></a-cylinder><a-cylinder position="-0.55 1.1 -0.85" radius="0.09" height="0.46" rotation="90 0 0" color="#aab7c0"></a-cylinder><a-box position="0.75 0.9 -0.85" width="0.82" height="0.34" depth="0.42" color="#1c568d"></a-box><a-cylinder position="0.34 0.92 -0.85" radius="0.14" height="0.28" rotation="0 0 90" color="#111820"></a-cylinder><a-cylinder position="-0.55 0.95 -1.35" radius="0.18" height="0.88" rotation="90 0 0" color="#8095a4"></a-cylinder><a-box id="arPusher" position="-0.55 0.99 -0.36" width="0.12" height="0.42" depth="0.15" color="#e5b43e"></a-box><a-box position="-0.55 0.22 1.55" width="1.2" height="0.35" depth="0.9" color="#1c5488"></a-box><a-box position="3.2 0.22 0" width="0.95" height="0.35" depth="1.1" color="#159b70"></a-box><a-cylinder position="2.35 1.1 -1.05" radius="0.06" height="0.9" color="#202c37"></a-cylinder><a-cylinder position="2.35 1.45 -1.05" radius="0.09" height="0.18" color="#e5b13a"></a-cylinder><a-cylinder position="2.15 0.62 0.62" radius="0.22" height="0.58" rotation="90 0 0" color="#263746"></a-cylinder><a-box id="arProduct" position="-2.3 0.93 0" width="0.45" height="0.34" depth="0.42" color="#8da3b2"></a-box><a-entity position="-1.7 1.8 0"><a-text value="PHOTOELECTRIC" color="#16374e" align="center" width="2.8"></a-text></a-entity><a-entity position="-0.5 1.55 -1.4"><a-text value="INDUCTIVE" color="#16374e" align="center" width="2.2"></a-text></a-entity><a-entity position="-2.7 1.3 -1.2"><a-text value="PLC CP1H" color="#16374e" align="center" width="2.0"></a-text></a-entity><a-entity position="0.95 1.5 -1.5"><a-text value="VALVE 5/2" color="#16374e" align="center" width="2.0"></a-text></a-entity></a-entity></a-marker><a-entity camera></a-entity></a-scene>`;const marker=host.querySelector('#hiroMarker');marker.addEventListener('markerFound',()=>{arMarkerFound=true;$('arStatus').textContent='Marker Hiro terdeteksi · sistem 3D tampil';});marker.addEventListener('markerLost',()=>{arMarkerFound=false;$('arStatus').textContent='Marker belum terlihat · arahkan kamera ke Hiro';});const sc=host.querySelector('a-scene');sc.addEventListener('loaded',()=>{$('arStatus').textContent='Kamera aktif · arahkan ke marker Hiro';});arCreated=true;arLoading=false;return true;}catch(e){arLoading=false;toast('AR tidak dapat dimuat: '+e.message);return false;}}
-async function enterAR(){if(!window.isSecureContext){toast('AR memerlukan HTTPS atau localhost.');return;}if(arLoading)return;$('studio').style.display='none';$('arLayer').style.display='block';$('arMode').classList.add('active');$('studioMode').classList.remove('active');$('arStatus').textContent='Memuat AR dan meminta izin kamera…';if(!await buildAR()){$('arLayer').style.display='none';$('studio').style.display='block';$('arMode').classList.remove('active');$('studioMode').classList.add('active');return;}$('arStatus').textContent='Arahkan kamera ke marker Hiro';}
-function exitAR(){const videos=$('arHost').querySelectorAll('video');videos.forEach(v=>{if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());});$('arHost').innerHTML='';arCreated=false;arMarkerFound=false;$('arLayer').style.display='none';$('studio').style.display='block';$('arMode').classList.remove('active');$('studioMode').classList.add('active');toast('Kembali ke 3D Studio.');}
+let arCreated=false,arMarkerFound=false,arLoading=false,arjsLoaded=false;
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>resolve(src);s.onerror=()=>{s.remove();reject(new Error('Gagal memuat '+src));};document.head.appendChild(s);});}
+async function loadAny(urls){let last=null;for(const u of urls){try{await loadScript(u);return true;}catch(e){last=e;}}throw last||new Error('Library AR tidak tersedia');}
+async function buildAR(){
+ if(arCreated)return true;if(arLoading)return false;arLoading=true;
+ try{
+   if(!window.AFRAME)await loadAny(['https://aframe.io/releases/1.5.0/aframe.min.js','https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js']);
+   if(!window.AFRAME||!window.AFRAME.registerComponent)throw new Error('A-Frame tidak tersedia');
+   if(!(window.AFRAME.components&&window.AFRAME.components.arjs)){
+     await loadAny(['https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js','https://unpkg.com/@ar-js-org/ar.js@3.2.2/aframe/build/aframe-ar.js']);
+   }
+   if(!(window.AFRAME.components&&window.AFRAME.components.arjs))throw new Error('Komponen AR.js belum berhasil dimuat');
+   const host=$('arHost');
+   host.innerHTML=`
+   <a-scene embedded vr-mode-ui="enabled: false" renderer="antialias: true; colorManagement: true; precision: mediump" arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;" loading-screen="enabled: false">
+    <a-marker id="hiroMarker" preset="hiro" emitevents="true" smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="3">
+     <a-entity id="arSystem" position="0 0 0" scale="0.045 0.045 0.045">
+      <a-plane position="0 -0.035 0" rotation="-90 0 0" width="11.4" height="6.8" color="#e5edf2" material="roughness: 1"></a-plane>
+      <!-- safety perimeter -->
+      <a-box position="0 1.36 -2.92" width="9.7" height="0.07" depth="0.07" color="#e4b32f"></a-box>
+      <a-box position="0 0.18 -2.92" width="9.7" height="0.07" depth="0.07" color="#e4b32f"></a-box>
+      <a-box position="0 1.36 2.92" width="9.7" height="0.07" depth="0.07" color="#e4b32f"></a-box>
+      <a-box position="0 0.18 2.92" width="9.7" height="0.07" depth="0.07" color="#e4b32f"></a-box>
+      <a-box position="-4.82 0.76 0" width="0.07" height="1.55" depth="5.85" color="#e4b32f"></a-box>
+      <a-box position="4.82 0.76 0" width="0.07" height="1.55" depth="5.85" color="#e4b32f"></a-box>
+      <!-- conveyor frame, belt, side rails, rollers and legs -->
+      <a-box position="0 0.53 0" width="9.6" height="0.38" depth="1.62" color="#667b89"></a-box>
+      <a-box position="0 0.75 0" width="9.48" height="0.08" depth="1.43" color="#263746"></a-box>
+      <a-box position="0 0.82 -0.78" width="9.5" height="0.12" depth="0.07" color="#aebbc4"></a-box>
+      <a-box position="0 0.82 0.78" width="9.5" height="0.12" depth="0.07" color="#aebbc4"></a-box>
+      ${[-3.9,-2.6,-1.3,0,1.3,2.6,3.9].map(x=>`<a-cylinder position="${x} 0.72 0" radius="0.075" height="1.35" rotation="90 0 0" color="#9baab4"></a-cylinder>`).join('')}
+      ${[-3.8,-1.3,1.3,3.8].flatMap(x=>[-0.58,0.58].map(z=>`<a-box position="${x} 0.23 ${z}" width="0.13" height="0.55" depth="0.13" color="#677b89"></a-box>`)).join('')}
+      ${Array.from({length:16},(_,i)=>`<a-box class="ar-belt-mark" position="${-4.25+i*.55} 0.802 0" width="0.10" height="0.015" depth="1.25" color="#536372"></a-box>`).join('')}
+      <!-- photoelectric diffuse sensor at inspection point -->
+      <a-box position="-0.55 2.05 -0.05" width="0.38" height="0.46" depth="0.32" color="#151d24"></a-box>
+      <a-box position="-0.55 1.80 -0.05" width="0.26" height="0.05" depth="0.24" color="#687b89"></a-box>
+      <a-cylinder position="-0.55 1.77 -0.05" radius="0.105" height="0.035" color="#26bfd7"></a-cylinder>
+      <a-box position="-0.55 1.43 -0.05" width="0.08" height="0.95" depth="0.08" color="#778995"></a-box>
+      <a-box position="-0.55 0.94 -0.05" width="0.48" height="0.07" depth="0.42" color="#9eacb6"></a-box>
+      <a-cylinder id="arPEBeam" position="-0.55 1.35 -0.05" radius="0.08" height="0.82" color="#37c5df" opacity="0.18" material="transparent: true; side: double" visible="false"></a-cylinder>
+      <!-- inductive M12 sensor at side of target -->
+      <a-cylinder position="-0.55 1.18 -0.74" radius="0.115" height="0.56" rotation="90 0 0" color="#b7c3ca"></a-cylinder>
+      <a-cylinder position="-0.55 1.18 -0.45" radius="0.105" height="0.06" rotation="90 0 0" color="#1687c7"></a-cylinder>
+      <a-cylinder position="-0.55 1.18 -0.97" radius="0.075" height="0.18" rotation="90 0 0" color="#222b33"></a-cylinder>
+      <a-sphere id="arIndField" position="-0.55 1.18 -0.35" radius="0.22" color="#31bdd1" opacity="0.14" material="wireframe: true; transparent: true" visible="false"></a-sphere>
+      <a-box position="-0.55 0.96 -0.95" width="0.07" height="0.70" depth="0.07" color="#778995"></a-box>
+      <a-box position="-0.55 0.59 -0.95" width="0.38" height="0.07" depth="0.38" color="#9eacb6"></a-box>
+      <!-- PLC cabinet and 24V power supply -->
+      <a-box position="-3.1 1.28 -2.0" width="1.24" height="0.88" depth="0.48" color="#718694"></a-box>
+      <a-box position="-3.1 1.34 -1.75" width="0.98" height="0.61" depth="0.035" color="#1c3348"></a-box>
+      <a-box position="-3.38 1.38 -1.72" width="0.25" height="0.15" depth="0.02" color="#2777d3"></a-box>
+      ${Array.from({length:8},(_,i)=>`<a-cylinder position="${-3.45+i*.09} 1.16 -1.70" radius="0.022" height="0.025" rotation="90 0 0" color="${i%3===0?'#1c9c72':'#e69d3b'}"></a-cylinder>`).join('')}
+      <a-box position="-4.0 1.0 -1.7" width="0.5" height="0.55" depth="0.38" color="#b9c4cb"></a-box>
+      <a-box position="-4.0 1.0 -1.48" width="0.37" height="0.39" depth="0.02" color="#f0f4f6"></a-box>
+      <a-box position="-3.0 0.72 -2.55" width="0.55" height="0.62" depth="0.38" color="#263746"></a-box>
+      <a-box position="-3.0 0.76 -2.34" width="0.36" height="0.42" depth="0.02" color="#2777d3"></a-box>
+      <!-- valve 5/2, solenoid coil and FRL -->
+      <a-box position="0.65 1.12 -2.05" width="1.05" height="0.42" depth="0.54" color="#174e81"></a-box>
+      <a-cylinder id="arValveCoil" position="0.07 1.18 -2.05" radius="0.16" height="0.34" rotation="0 0 90" color="#111820"></a-cylinder>
+      <a-box position="0.07 1.42 -2.05" width="0.23" height="0.18" depth="0.25" color="#202a32"></a-box>
+      ${[-0.35,-0.175,0,0.175,0.35].map((x,i)=>`<a-cylinder position="${0.3+x} 0.87 -2.03" radius="0.065" height="0.05" color="${['#1c9c72','#2dc4dd','#e69d3b','#2dc4dd','#e69d3b'][i]}"></a-cylinder>`).join('')}
+      <a-cylinder position="1.65 0.88 -2.15" radius="0.13" height="0.58" color="#9baab4"></a-cylinder>
+      <a-cylinder position="1.65 1.20 -2.15" radius="0.16" height="0.10" color="#202a32"></a-cylinder>
+      <a-box position="1.93 0.95 -2.15" width="0.50" height="0.15" depth="0.18" color="#b9c4cb"></a-box>
+      <!-- double acting cylinder and moving rod/pusher -->
+      <a-cylinder position="-0.55 1.03 -1.72" radius="0.22" height="1.0" rotation="90 0 0" color="#677b89"></a-cylinder>
+      <a-cylinder position="-0.55 1.03 -1.22" radius="0.24" height="0.12" rotation="90 0 0" color="#b9c4cb"></a-cylinder>
+      <a-cylinder position="-0.55 1.03 -2.22" radius="0.24" height="0.12" rotation="90 0 0" color="#b9c4cb"></a-cylinder>
+      <a-cylinder id="arRod" position="-0.55 1.03 -0.895" radius="0.072" height="0.65" rotation="90 0 0" color="#b9c4cb"></a-cylinder>
+      <a-box id="arPusher" position="-0.55 1.03 -0.39" width="0.12" height="0.48" depth="0.16" color="#e4b23d"></a-box>
+      <!-- chutes and collection bins -->
+      <a-box position="-0.55 0.76 1.42" width="1.7" height="0.13" depth="0.9" rotation="-5 0 0" color="#9baab4"></a-box>
+      <a-box position="-0.55 0.46 2.35" width="1.8" height="0.16" depth="1.0" color="#174e81"></a-box>
+      <a-box position="-1.43 0.70 2.35" width="0.08" height="0.42" depth="1.0" color="#677b89"></a-box>
+      <a-box position="0.33 0.70 2.35" width="0.08" height="0.42" depth="1.0" color="#677b89"></a-box>
+      <a-box position="-0.55 0.70 2.83" width="1.8" height="0.42" depth="0.08" color="#677b89"></a-box>
+      <a-box position="5.65 0.48 0" width="1.15" height="0.15" depth="1.45" color="#1c9c72"></a-box>
+      <a-box position="5.65 0.68 -0.68" width="1.1" height="0.38" depth="0.06" color="#677b89"></a-box>
+      <a-box position="5.65 0.68 0.68" width="1.1" height="0.38" depth="0.06" color="#677b89"></a-box>
+      <a-box position="6.18 0.68 0" width="0.06" height="0.38" depth="1.4" color="#677b89"></a-box>
+      <!-- gear motor and stack light -->
+      <a-cylinder position="4.55 0.55 -1.02" radius="0.25" height="0.72" rotation="90 0 0" color="#162432"></a-cylinder>
+      <a-cylinder position="4.55 0.55 -0.62" radius="0.13" height="0.18" rotation="90 0 0" color="#b9c4cb"></a-cylinder>
+      <a-cylinder position="2.35 0.88 -1.05" radius="0.06" height="0.9" color="#202a32"></a-cylinder>
+      <a-cylinder position="2.35 1.36 -1.05" radius="0.09" height="0.16" color="#d95059"></a-cylinder>
+      <a-cylinder id="arStackLamp" position="2.35 1.18 -1.05" radius="0.09" height="0.16" color="#e4b23d"></a-cylinder>
+      <a-cylinder position="2.35 1.00 -1.05" radius="0.09" height="0.16" color="#1c9c72"></a-cylinder>
+      <!-- product moves in the same coordinate system as 3D studio -->
+      <a-box id="arProduct" position="-4.35 1.03 0" width="0.58" height="0.42" depth="0.56" color="#8a9da9" visible="false"></a-box>
+      <!-- compact labels -->
+      <a-entity position="-0.55 2.55 0"><a-text value="PHOTOELECTRIC" color="#17344b" align="center" width="2.4"></a-text></a-entity>
+      <a-entity position="-0.55 1.82 -1.12"><a-text value="INDUCTIVE M12" color="#17344b" align="center" width="2.0"></a-text></a-entity>
+      <a-entity position="-3.1 1.95 -2.0"><a-text value="PLC CP1H" color="#17344b" align="center" width="2.0"></a-text></a-entity>
+      <a-entity position="0.65 1.72 -2.05"><a-text value="VALVE 5/2" color="#17344b" align="center" width="1.8"></a-text></a-entity>
+      <a-entity position="-0.55 1.60 -2.5"><a-text value="SILINDER" color="#17344b" align="center" width="1.8"></a-text></a-entity>
+      <a-entity position="-0.55 1.35 2.95"><a-text value="WADAH BESI / BAJA" color="#17344b" align="center" width="2.1"></a-text></a-entity>
+      <a-entity position="5.65 1.25 0"><a-text value="WADAH PLASTIK" color="#17344b" align="center" width="2.0"></a-text></a-entity>
+     </a-entity>
+    </a-marker>
+    <a-entity camera></a-entity>
+   </a-scene>`;
+   const marker=host.querySelector('#hiroMarker');
+   marker.addEventListener('markerFound',()=>{arMarkerFound=true;$('arStatus').textContent='Marker Hiro terdeteksi · sistem 3D aktif';});
+   marker.addEventListener('markerLost',()=>{arMarkerFound=false;$('arStatus').textContent='Marker hilang · arahkan kamera ke pola Hiro';});
+   const sc=host.querySelector('a-scene');
+   sc.addEventListener('loaded',()=>{$('arStatus').textContent='Kamera aktif · cari marker Hiro';});
+   sc.addEventListener('camera-init',()=>{$('arStatus').textContent='Kamera siap · arahkan ke marker Hiro';});
+   sc.addEventListener('camera-error',()=>{$('arStatus').textContent='Kamera gagal dibuka. Periksa izin kamera dan pastikan HTTPS.';});
+   arCreated=true;arLoading=false;return true;
+ }catch(e){arLoading=false;toast('AR tidak dapat dimuat: '+e.message);$('arStatus').textContent='AR gagal dimuat. Periksa koneksi dan izin kamera.';return false;}
+}
+async function enterAR(){
+ if(!window.isSecureContext){toast('AR memerlukan HTTPS atau localhost.');return;}
+ if(arLoading)return;
+ document.body.classList.add('ar-active');$('studio').style.display='none';$('arLayer').style.display='block';$('arMode').classList.add('active');$('studioMode').classList.remove('active');$('arStatus').textContent='Memuat AR dan meminta izin kamera…';
+ const ok=await buildAR();if(!ok){document.body.classList.remove('ar-active');$('arLayer').style.display='none';$('studio').style.display='block';$('arMode').classList.remove('active');$('studioMode').classList.add('active');return;}
+ $('arStatus').textContent='Arahkan kamera ke marker Hiro';
+}
+function exitAR(){const videos=$('arHost').querySelectorAll('video');videos.forEach(v=>{if(v.srcObject)v.srcObject.getTracks().forEach(t=>t.stop());});$('arHost').innerHTML='';arCreated=false;arMarkerFound=false;document.body.classList.remove('ar-active');$('arLayer').style.display='none';$('studio').style.display='block';$('arMode').classList.remove('active');$('studioMode').classList.add('active');toast('Kembali ke 3D Studio.');}
 $('arMode').onclick=enterAR;$('studioMode').onclick=exitAR;$('exitAR').onclick=exitAR;
-function updateAR(){if(!arCreated)return;const product=$('arHost').querySelector('#arProduct'),pusher=$('arHost').querySelector('#arPusher');if(product&&activeItem){product.object3D.position.set(activeItem.position.x,.93,activeItem.position.z);product.setAttribute('color',activeItem.userData.type==='metal'?'#8da3b2':'#e5a747');}else if(product)product.object3D.position.set(-2.3,.93,0);if(pusher)pusher.object3D.position.z=(-.39+stroke*1.45);}
+function updateAR(){
+ if(!arCreated||!arMarkerFound)return;
+ const product=$('arHost').querySelector('#arProduct'),pusher=$('arHost').querySelector('#arPusher'),rod=$('arHost').querySelector('#arRod'),peBeam=$('arHost').querySelector('#arPEBeam'),indField=$('arHost').querySelector('#arIndField'),beltMarks=$('arHost').querySelectorAll('.ar-belt-mark');
+ if(product){if(activeItem){product.object3D.position.set(activeItem.position.x,1.03,activeItem.position.z);product.setAttribute('color',activeItem.userData.type==='metal'?'#8a9da9':'#e5a747');product.setAttribute('visible',true);}else{product.setAttribute('visible',false);}}
+ const len=.65+stroke*1.45;if(rod){rod.object3D.scale.y=len/.65;rod.object3D.position.set(-.55,1.03,-1.22+len/2);}
+ if(pusher)pusher.object3D.position.set(-.55,1.03,-1.22+len+.18);
+ if(peBeam)peBeam.setAttribute('visible',photoOn);if(indField)indField.setAttribute('visible',indOn);
+ if(beltMarks.length&&motorOn){beltMarks.forEach(el=>{const p=el.object3D.position;p.x+=.045*speed;if(p.x>4.5)p.x=-4.3;});}
+ const coil=$('arHost').querySelector('#arValveCoil');if(coil)coil.setAttribute('color',valveOn?'#e4b23d':'#202a32');
+ const lamp=$('arHost').querySelector('#arStackLamp');if(lamp)lamp.setAttribute('color',emergency?'#d95059':appRunning?'#1c9c72':'#e4b23d');
+}
+$('markerBtn').onclick=()=>{$('markerModal').classList.add('open');};$('markerOpenAR').onclick=()=>$('markerModal').classList.add('open');$('closeMarker').onclick=()=>$('markerModal').classList.remove('open');$('markerModal').addEventListener('click',e=>{if(e.target===$('markerModal'))$('markerModal').classList.remove('open');});
 // -------------------- MAIN ANIMATION --------------------
 function animate3D(now){requestAnimationFrame(animate3D);if(!renderer)return;const dt=Math.min((now-lastTime)/1000,.04);lastTime=now;controls.update();updateSimulation(dt);if(motorOn){rollers.forEach(r=>r.rotation.z+=dt*speed*3.2);beltStripes.forEach(b=>b.position.x+=dt*speed*1.2);for(const b of beltStripes){if(b.position.x>4.6)b.position.x=-4.6;}}if(refs){if(refs.peBeam)refs.peBeam.visible=$('signalsToggle').classList.contains('active')&&photoOn;if(refs.indField){refs.indField.visible=$('signalsToggle').classList.contains('active')&&indOn;refs.indField.material.opacity=indOn?.28:.08;}if(refs.rod){} }
  if(renderer&&scene&&camera)renderer.render(scene,camera);updateUIThrottled(now);updateAR();}
@@ -314,7 +491,7 @@ function addBeltStripes(){if(!world)return;for(let i=0;i<18;i++){const b=new THR
 // event bind and startup
 $('shotBtn').onclick=()=>{if(renderer){renderer.render(scene,camera);const a=document.createElement('a');a.download='ElectroAR-Sistem-Penyortiran-3D.png';a.href=renderer.domElement.toDataURL('image/png');a.click();toast('Screenshot 3D disimpan.');}};
 document.querySelectorAll('[data-learn-step]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-learn-step]').forEach(x=>x.classList.toggle('active',x===b));const texts=['Conveyor membawa objek dari area masuk menuju stasiun pemeriksaan.','Photoelectric diffuse-reflective mendeteksi keberadaan objek dari cahaya yang dipantulkan.','Sistem menghentikan motor conveyor agar objek tidak bergeser selama pemeriksaan material.','Sensor induktif membaca target besi/baja; jarak dan faktor material harus mengikuti datasheet.','PLC mengaktifkan katup 5/2 hanya ketika target besi/baja terdeteksi dan interlock terpenuhi.','Benda besi/baja didorong ke wadah samping; benda nonlogam menuju wadah ujung conveyor.'];toast(texts[+b.dataset.learnStep]);}));
-initThree();addBeltStripes();showComponent('photo');updateUI();updateSequenceUI();setInterval(()=>{if(arCreated&&$('arLayer').style.display==='block'&&arMarkerFound)updateAR();},80);
+initThree();addBeltStripes();showComponent('photo');updateUI();updateSequenceUI();addLog('Studio siap. Seret model untuk memutar; pilih Demo otomatis atau masukkan benda uji.');setInterval(()=>{if(arCreated&&$('arLayer').style.display==='block'&&arMarkerFound)updateAR();},60);
 })();
 </script>
 </body>
